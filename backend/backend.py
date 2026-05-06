@@ -105,11 +105,25 @@ class MangoHudBackend(BackendBase):
         return ""
 
     def toggle_hud(self) -> bool:
+        import socket
+
         result = True
-        for watcher in self.log_watchers:
-            pid = self.log_watchers[watcher].proc["pid"]
-            if not control(socket=f"/run/user/{os.getuid()}/scmango-{pid}", hud=True):
+        watchers = list(self.log_watchers.values())
+
+        for watcher in watchers:
+            pid = watcher.proc["pid"]
+            socket_path = f"\0/run/user/{os.getuid()}/scmango-{pid}"
+
+            try:
+                sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                sock.settimeout(2)
+                sock.connect(socket_path)
+                sock.sendall(b":hud;")
+                sock.close()
+            except Exception as e:
+                log.error(f"Failed to toggle MangoHud for PID {pid}: {e}")
                 result = False
+
         return result
 
 

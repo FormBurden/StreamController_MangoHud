@@ -146,25 +146,9 @@ def control(socket : str = DEFAULT_SERVER_ADDRESS, logging : bool = False, hud :
 
     try:
         conn = Connection(address)
-        msgparser = MsgParser(conn)
-
-        version = None
-        name = None
-        mangohud_version = None
-
-        msgs = msgparser.readCmd(3)
-
-        for m in msgs:
-            cmd, param = m
-            if cmd == VERSION_HEADER:
-                version = int(param)
-            elif cmd == DEVICE_NAME_HEADER:
-                name = param.decode("utf-8")
-            elif cmd == MANGOHUD_VERSION_HEADER:
-                mangohud_version = param.decode("utf-8")
 
         if logging:
-            conn.send(bytearray("logging=1;", "utf-8"))
+            conn.send(bytearray(":logging=1;", "utf-8"))
         elif hud:
             conn.send(bytearray(":hud;", "utf-8"))
         return True
