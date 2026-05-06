@@ -1,4 +1,4 @@
-watchfiles==0.24.0
+watchfiles==1.1.1
 streamcontroller-plugin-tools==2.0.1
 rpyc==6.0.1
 psutil==7.0.0
